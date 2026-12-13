@@ -1,0 +1,639 @@
+{
+  "datasets": [
+    {
+      "name": "0f577ff6",
+      "displayName": "Compensation KPIs",
+      "queryLines": [
+        "SELECT\n",
+        "    SUM(total_compensation) AS total_compensation,\n",
+        "    SUM(affected_businesses) AS affected_businesses,\n",
+        "    COUNT(*) AS affected_streets,\n",
+        "    SUM(total_business_days) AS compensated_business_days\n",
+        "FROM workspace.tel_aviv_gold.street_compensation\n",
+        "WHERE year = 2023;"
+      ]
+    },
+    {
+      "name": "43c2ab6c",
+      "displayName": "Top 10 Streets",
+      "queryLines": [
+        "SELECT\n",
+        "    street_name,\n",
+        "    total_compensation\n",
+        "FROM workspace.tel_aviv_gold.street_compensation\n",
+        "WHERE year = 2023\n",
+        "ORDER BY total_compensation DESC\n",
+        "LIMIT 10;"
+      ]
+    },
+    {
+      "name": "aef723cb",
+      "displayName": "Monthly Compensation",
+      "queryLines": [
+        "SELECT\n",
+        "    DATE_TRUNC('month', closure_date) AS month,\n",
+        "    SUM(daily_compensation) AS total_compensation\n",
+        "FROM workspace.tel_aviv_gold.daily_compensation\n",
+        "WHERE year = 2023\n",
+        "GROUP BY DATE_TRUNC('month', closure_date)\n",
+        "ORDER BY month;"
+      ]
+    },
+    {
+      "name": "94066505",
+      "displayName": "Street Compensation Details",
+      "queryLines": [
+        "SELECT\n",
+        "    street_name AS street,\n",
+        "    affected_businesses,\n",
+        "    total_business_days,\n",
+        "    total_area,\n",
+        "    total_compensation,\n",
+        "    cost_per_area\n",
+        "FROM workspace.tel_aviv_gold.street_compensation\n",
+        "WHERE year = 2023\n",
+        "ORDER BY total_compensation DESC;"
+      ]
+    },
+    {
+      "name": "9a58fc2d",
+      "displayName": "Model Comparison",
+      "queryLines": [
+        "WITH baseline AS (\n",
+        "    SELECT SUM(total_compensation) AS total\n",
+        "    FROM workspace.tel_aviv_gold.street_compensation\n",
+        "    WHERE year = 2023\n",
+        "),\n",
+        "adjusted AS (\n",
+        "    SELECT SUM(total_compensation) AS total\n",
+        "    FROM workspace.tel_aviv_gold.street_compensation_adjusted\n",
+        "    WHERE year = 2023\n",
+        ")\n",
+        "SELECT\n",
+        "    baseline.total AS baseline_compensation,\n",
+        "    adjusted.total AS adjusted_compensation,\n",
+        "    baseline.total - adjusted.total AS compensation_difference,\n",
+        "    ROUND(\n",
+        "        100 * (baseline.total - adjusted.total)\n",
+        "        / NULLIF(baseline.total, 0), 2\n",
+        "    ) AS reduction_percentage\n",
+        "FROM baseline\n",
+        "CROSS JOIN adjusted;"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "c96bb100",
+      "displayName": "Tel Aviv - 2023 Business Compensation Analytics",
+      "layout": [
+        {
+          "widget": {
+            "name": "total-estimated-compensation-ils",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "0f577ff6",
+                  "fields": [
+                    {
+                      "name": "sum(total_compensation)",
+                      "expression": "SUM(`total_compensation`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block\">Baseline Compensation (ILS)</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_compensation)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "affected-businesses",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "0f577ff6",
+                  "fields": [
+                    {
+                      "name": "sum(affected_businesses)",
+                      "expression": "SUM(`affected_businesses`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block;\">Affected Businesses</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(affected_businesses)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "affected-streets",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "0f577ff6",
+                  "fields": [
+                    {
+                      "name": "sum(affected_streets)",
+                      "expression": "SUM(`affected_streets`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "headerAlignment": "right",
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block;\">Affected Streets</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(affected_streets)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "compensated-business-days",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "0f577ff6",
+                  "fields": [
+                    {
+                      "name": "sum(compensated_business_days)",
+                      "expression": "SUM(`compensated_business_days`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block;\">Compensated Business Days</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(compensated_business_days)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "top-10-streets-estimated-compensation-ils",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "43c2ab6c",
+                  "fields": [
+                    {
+                      "name": "sum(total_compensation)",
+                      "expression": "SUM(`total_compensation`)"
+                    },
+                    {
+                      "name": "street_name",
+                      "expression": "`street_name`"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "SUM(`total_compensation`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "**Top 10 Streets by Estimated Compensation**",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(total_compensation)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "street_name",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "sum(total_compensation)"
+                      }
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "monthly-estimated-compensation-ils",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "aef723cb",
+                  "fields": [
+                    {
+                      "name": "month",
+                      "expression": "`month`"
+                    },
+                    {
+                      "name": "total_compensation",
+                      "expression": "`total_compensation`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Monthly Estimated Compensation (ILS)",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "mark": {
+                "marker": {
+                  "shape": "circle"
+                },
+                "size": 1.8
+              },
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "total_compensation",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "2023-street-compensation-breakdown",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "94066505",
+                  "fields": [
+                    {
+                      "name": "street",
+                      "expression": "`street`"
+                    },
+                    {
+                      "name": "affected_businesses",
+                      "expression": "`affected_businesses`"
+                    },
+                    {
+                      "name": "total_business_days",
+                      "expression": "`total_business_days`"
+                    },
+                    {
+                      "name": "total_area",
+                      "expression": "`total_area`"
+                    },
+                    {
+                      "name": "total_compensation",
+                      "expression": "`total_compensation`"
+                    },
+                    {
+                      "name": "cost_per_area",
+                      "expression": "`cost_per_area`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "2023 Street Compensation Breakdown ",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "street"
+                  },
+                  {
+                    "fieldName": "affected_businesses"
+                  },
+                  {
+                    "fieldName": "total_business_days"
+                  },
+                  {
+                    "fieldName": "total_area"
+                  },
+                  {
+                    "fieldName": "total_compensation"
+                  },
+                  {
+                    "fieldName": "cost_per_area"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 18,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "adjusted-compensation-ils",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "9a58fc2d",
+                  "fields": [
+                    {
+                      "name": "sum(adjusted_compensation)",
+                      "expression": "SUM(`adjusted_compensation`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block\">Historical Eligibility Compensation (ILS)</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(adjusted_compensation)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 4,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "compensation-difference",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "9a58fc2d",
+                  "fields": [
+                    {
+                      "name": "sum(compensation_difference)",
+                      "expression": "SUM(`compensation_difference`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block;\">Compensation Difference</span>\n<p>&nbsp;</p>\n",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(compensation_difference)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 4,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "model-reduction",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "9a58fc2d",
+                  "fields": [
+                    {
+                      "name": "sum(reduction_percentage)",
+                      "expression": "SUM(`reduction_percentage`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block;\">(%) Model Reduction</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(reduction_percentage)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 4,
+            "height": 2
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
